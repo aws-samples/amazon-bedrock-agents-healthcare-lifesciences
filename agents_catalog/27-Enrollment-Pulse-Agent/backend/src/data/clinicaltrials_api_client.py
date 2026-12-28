@@ -71,12 +71,15 @@ class ClinicalTrialsAPIClient:
             params['query.intr'] = intervention
         if status:
             params['filter.overallStatus'] = '|'.join(status)
+        advanced = []
         if phase:
-            params['filter.phase'] = '|'.join(phase)
+            advanced.append(f"AREA[Phase]({' OR '.join(phase)})")
         if sponsor_type:
-            params['filter.leadSponsorClass'] = sponsor_type
+            advanced.append(f"AREA[LeadSponsorClass]{sponsor_type}")
         if location_country:
-            params['filter.geo'] = location_country
+            advanced.append(f'AREA[LocationCountry]"{location_country}"')
+        if advanced:
+            params['filter.advanced'] = ' AND '.join(advanced)
         if min_age:
             params['filter.minAge'] = min_age
         if max_age:
